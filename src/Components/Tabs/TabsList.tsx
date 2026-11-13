@@ -19,7 +19,7 @@ type TabsListProps = {
 //-----------------------------------
 
 function TabsList({ children, className, indicatorProps, ...rest }: TabsListProps) {
-  const { tabs, value: activeValue, fullWidth } = useTabsContext();
+  const { tabs, value: activeValue, fullWidth, activeIntent } = useTabsContext();
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -133,7 +133,7 @@ function TabsList({ children, className, indicatorProps, ...rest }: TabsListProp
       <BoxDerived {...rest} className={clsx(prefix('__track'), className)}>
         {children}
       </BoxDerived>
-      <BoxDerived {...finalIndicatorProps} />
+      <BoxDerived {...finalIndicatorProps} data-intent={activeIntent} />
     </BoxDerived>
   );
 }

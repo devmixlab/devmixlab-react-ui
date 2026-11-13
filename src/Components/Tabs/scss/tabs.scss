@@ -6,6 +6,20 @@
 @use './tabs-conf' as *;
 @use 'sass:map';
 
+$intents: (primary, secondary, info, warning, success, danger);
+
+@mixin intent-colors($property) {
+  @each $intent in $intents {
+    &:not([data-disabled])[data-intent='#{$intent}'] {
+      #{$property}: #{fn.intent-color($intent, 400)};
+
+      @include cfg.dark {
+        #{$property}: #{fn.intent-color($intent, 500)};
+      }
+    }
+  }
+}
+
 $tabs-sizes: (
     xs: (
         px: 4px,
@@ -126,6 +140,10 @@ $tabs-sizes: (
         outline: 2px solid var(--tabs-ring-color);
         outline-offset: 2px;
       }
+
+      //color: #{fn.intent-color(primary, 400)};
+
+      @include intent-colors(color);
     }
     &__content {
       font-size: var(--tabs-tab-content-size);
@@ -153,6 +171,8 @@ $tabs-sizes: (
       &[data-resizing] {
         transition: none;
       }
+
+      @include intent-colors(background-color);
 
       //box-shadow:
       //    0 0 0 2px color-mix(

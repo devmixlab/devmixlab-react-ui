@@ -1,10 +1,13 @@
 import { createContext, useContext, Dispatch, SetStateAction } from 'react';
-import { TabsIconPlacement, TabsSize, TabsOrientation } from './Tabs';
+import { TabsIconPlacement, TabsSize, TabsOrientation, TabsIntent } from './Tabs';
 import { FocusableItem, FocusableListResult } from '../../hooks/useFocusableList';
 
 export type TabsContextValue = {
   scrollable: boolean;
   setScrollable: Dispatch<SetStateAction<boolean>>;
+
+  activeIntent?: TabsIntent;
+  setActiveIntent: Dispatch<SetStateAction<TabsIntent | undefined>>;
 
   fullWidth: boolean;
   equalWidthTabs?: boolean;
@@ -16,7 +19,7 @@ export type TabsContextValue = {
   // unregisterItem: (id: string) => void;
   focusableList: FocusableListResult;
 
-  intent?: string;
+  // intent?: string;
   variant?: string;
 
   value: string;

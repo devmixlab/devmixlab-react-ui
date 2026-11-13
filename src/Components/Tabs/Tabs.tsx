@@ -13,6 +13,8 @@ import { FocusScope } from '../Navbar/Navbar.types';
 // Types
 //----------------------------------------------------------------------
 
+export type TabsIntent = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+
 type TabsComponent = {
   <TValue extends string = string>(props: TabsProps<TValue>): React.ReactElement | null;
 
@@ -35,7 +37,6 @@ type TabsProps<TValue extends string = string> = {
   iconPlacement?: TabsIconPlacement;
   size?: TabsSize;
   orientation?: TabsOrientation;
-  intent?: string;
   variant?: string;
 } & ComponentProps<'div'>;
 
@@ -50,7 +51,6 @@ export const prefix = (name: string = '') => classPrefix(`--tabs${name}`);
 //----------------------------------------------------------------------
 
 const Tabs = (<TValue extends string = string>({
-  intent,
   variant,
   fullWidth = false,
   equalWidthTabs = false,
@@ -63,6 +63,8 @@ const Tabs = (<TValue extends string = string>({
   onValueChange,
   iconPlacement,
 }: TabsProps<TValue>) => {
+  const [activeIntent, setActiveIntent] = useState<TabsIntent>();
+
   const [focusableItems, setfocusableItems] = useState<Map<string, FocusableItem>>(new Map([]));
 
   const [scrollable, setScrollable] = useState(false);
@@ -119,7 +121,8 @@ const Tabs = (<TValue extends string = string>({
         setScrollable,
         orientation,
         focusableList,
-        intent,
+        activeIntent,
+        setActiveIntent,
         variant,
         size,
         fullWidth,
@@ -133,7 +136,7 @@ const Tabs = (<TValue extends string = string>({
     >
       <div
         className={clsx(prefix(), className)}
-        data-intent={intent}
+        // data-intent={intent}
         data-variant={variant}
         data-size={size}
         data-orientation={orientation}

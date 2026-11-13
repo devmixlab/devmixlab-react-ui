@@ -3,17 +3,20 @@ import React, { ReactNode, useRef, useEffect, ComponentProps, forwardRef } from 
 import { useTabsContext } from './TabsContext';
 import { prefix, TabsSize } from './Tabs';
 import { Box, BoxProps } from '../Box';
-import { TabsIconPlacement } from './Tabs';
+import { TabsIconPlacement, TabsIntent } from './Tabs';
 import { mergeRefs, useStableId } from '../../utils';
 
 //----------------------------------------------------------------------
 // Types
 //----------------------------------------------------------------------
 
+// export type TabsIntent = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+
 type TabsTabProps = {
   value: string;
   icon?: ReactNode;
   iconPlacement?: TabsIconPlacement;
+  intent?: TabsIntent;
   // size?: TabsSize;
   disabled?: boolean;
   noInteraction?: boolean; // removes hover/active interaction styles
@@ -44,6 +47,8 @@ const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(
       icon,
       iconPlacement: propIconPlacement,
 
+      intent: propIntent,
+
       ...rest
     },
     ref,
@@ -55,13 +60,20 @@ const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(
       registerTab,
       onValueChange,
       equalWidthTabs,
-      intent,
+      activeIntent,
+      setActiveIntent,
       variant,
       focusableList,
       iconPlacement: ctxIconPlacement,
     } = useTabsContext();
 
     const active = ctxValue === value;
+
+    useEffect(() => {
+      if (active) {
+        setActiveIntent(propIntent);
+      }
+    }, [active, propIntent, setActiveIntent]);
 
     const noInteraction = noInteractionProp ?? (active ? noInteractionOnActive : false);
 
@@ -156,7 +168,7 @@ const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(
         className={clsx(prefix('__tab'), className)}
         data-active={active || undefined}
         data-size={size}
-        data-intent={intent}
+        data-intent={propIntent}
         data-variant={variant}
         data-disabled={disabled || undefined}
         data-no-interaction={noInteraction || undefined}
