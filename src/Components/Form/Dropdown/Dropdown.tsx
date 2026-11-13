@@ -1020,7 +1020,10 @@ const DropdownOption = forwardRef<HTMLElement, DropdownOptionProps>(
     ref,
   ) => {
     // const finalId = id ?? useStableId('dropdown-option');
-    const optionId = String(id ?? value ?? useStableId('dropdown-option'));
+    // const optionId = String(id ?? value ?? useStableId('dropdown-option'));
+
+    const generatedId = useStableId('dropdown-option');
+    const optionId = String(id ?? generatedId);
 
     const {
       registerOption,
