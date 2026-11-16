@@ -90,6 +90,9 @@ const ImplChip = (
     onClick,
     onKeyDown,
 
+    whiteSpace = 'nowrap',
+    lineHeight = 1,
+
     ...rest
   }: ImplChipProps,
   ref: React.Ref<any>,
@@ -165,6 +168,8 @@ const ImplChip = (
       className={clsx(prefix(), className)}
       disabled={isButton ? disabled : undefined}
       rounded={rounded}
+      whiteSpace={whiteSpace}
+      lineHeight={lineHeight}
       type={isButton ? 'button' : undefined}
       onClick={isInteractive ? handleClick : undefined}
       onKeyDown={!isButton && !isLink && isInteractive ? handleKeyDown : undefined}

@@ -63,6 +63,9 @@ const Badge = ({
   dot = false,
   max,
 
+  whiteSpace = 'nowrap',
+  lineHeight = 1,
+
   ...props
 }: BadgeProps) => {
   const isDot = dot;
@@ -108,6 +111,8 @@ const Badge = ({
       title={resolvedTitle}
       className={clsx(prefix(), className)}
       rounded={isDot ? undefined : rounded}
+      whiteSpace={whiteSpace}
+      lineHeight={lineHeight}
       aria-hidden={isDot ? true : undefined}
       data-intent={intent}
       data-variant={!isDot ? variant : undefined}

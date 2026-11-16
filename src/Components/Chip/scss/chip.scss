@@ -27,9 +27,6 @@
 
   align-self: center;
 
-  line-height: 1;
-  white-space: nowrap;
-
   font-size: var(--chip-font-size);
   font-weight: var(--chip-font-weight, 500);
 
@@ -54,6 +51,7 @@
     &__content {
       display: inline-flex;
       align-items: center;
+      min-width: 0;
     }
 
     &__icon {
