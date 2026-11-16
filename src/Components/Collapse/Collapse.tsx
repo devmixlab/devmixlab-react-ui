@@ -109,6 +109,16 @@ const Collapse = forwardRef<HTMLDivElement, CollapseProps>(
 
     const measure = () => innerRef.current?.scrollHeight ?? 0;
 
+    const handleTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
+      if (event.target !== event.currentTarget || event.propertyName !== 'height') {
+        return;
+      }
+
+      if (open) {
+        setHeight(undefined);
+      }
+    };
+
     // -----------------------------------------------------------------------------
     // Reduced motion / no animation
     // -----------------------------------------------------------------------------
@@ -144,14 +154,6 @@ const Collapse = forwardRef<HTMLDivElement, CollapseProps>(
           setHeight(nextHeight);
         });
       });
-
-      const timeout = window.setTimeout(() => {
-        setHeight(undefined);
-      }, enterDuration);
-
-      return () => {
-        window.clearTimeout(timeout);
-      };
     }, [open, reduceMotion, isMounted, enterDuration]);
 
     // -----------------------------------------------------------------------------
@@ -199,6 +201,7 @@ const Collapse = forwardRef<HTMLDivElement, CollapseProps>(
         aria-hidden={state === 'exited'}
         inert={state === 'exited' ? true : undefined}
         h={height}
+        onTransitionEnd={handleTransitionEnd}
         style={
           {
             ...style,
