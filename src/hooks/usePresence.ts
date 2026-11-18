@@ -7,6 +7,7 @@ export type UsePresenceOptions = {
   present: boolean;
 
   reduceMotion?: boolean;
+  skipInitialAnimation?: boolean;
 
   enterDelay?: number;
   enterDuration?: number;
@@ -28,6 +29,7 @@ export function usePresence({
   present,
 
   reduceMotion,
+  skipInitialAnimation = false,
 
   enterDelay = 0,
   enterDuration = 0,
@@ -70,7 +72,9 @@ export function usePresence({
 
   const motionReduced = reduceMotion ?? prefersReducedMotion;
 
-  const finalEnterDuration = motionReduced ? 0 : enterDuration;
+  const skipEnterAnimation = motionReduced || skipInitialAnimation;
+
+  const finalEnterDuration = skipEnterAnimation ? 0 : enterDuration;
   const finalExitDuration = motionReduced ? 0 : exitDuration;
 
   const cancelPending = useCallback(() => {
@@ -93,7 +97,7 @@ export function usePresence({
         setIsMounted(true);
         onMountRef.current?.();
 
-        if (motionReduced) {
+        if (skipEnterAnimation) {
           setState('entered');
           onEnteredRef.current?.();
           return;
@@ -115,7 +119,7 @@ export function usePresence({
         });
       };
 
-      if (motionReduced) {
+      if (skipEnterAnimation) {
         startEnter();
       } else if (enterDelay > 0) {
         timerRef.current = setTimeout(() => {
@@ -127,19 +131,21 @@ export function usePresence({
       }
     } else {
       if (motionReduced) {
+        const wasMounted = isMounted;
+
         setState('exited');
         setIsMounted(false);
 
-        onExitedRef.current?.();
-        onUnmountRef.current?.();
+        if (wasMounted) {
+          onExitedRef.current?.();
+          onUnmountRef.current?.();
+        }
 
         return;
       }
 
-      setState((current) => {
-        if (current === 'exited' || current === 'exiting') {
-          return current;
-        }
+      if (state !== 'exited' && state !== 'exiting') {
+        setState('exiting');
 
         timerRef.current = setTimeout(() => {
           timerRef.current = null;
@@ -150,13 +156,11 @@ export function usePresence({
           onExitedRef.current?.();
           onUnmountRef.current?.();
         }, finalExitDuration);
-
-        return 'exiting';
-      });
+      }
     }
 
     return cancelPending;
-  }, [present, enterDelay, motionReduced, finalEnterDuration, finalExitDuration, cancelPending]);
+  }, [present, enterDelay, motionReduced, skipEnterAnimation, finalEnterDuration, finalExitDuration, cancelPending]);
 
   return {
     isMounted,

@@ -11,10 +11,9 @@ import React, {
 import clsx from 'clsx';
 import { classPrefix } from '../../utils/classPrefix';
 import { Box, BoxProps } from '../Box';
-import { usePresence } from '../../hooks';
+import { usePresence, useReducedMotion } from '../../hooks';
 import { createPolymorphic } from '../../types/polymorphic';
 import { defineExactKeys } from '../../types/tuple';
-import { useReducedMotion } from '../../hooks';
 
 //-----------------------------------------------------------
 // Types
@@ -234,7 +233,7 @@ const ImplTransition = (
   ref: React.Ref<HTMLDivElement>,
 ) => {
   const prefersReducedMotion = useReducedMotion();
-  const initialRender = useRef(true);
+  const initialRender = useRef(visible);
   const [runningAttention, setRunningAttention] = useState<TransitionAttention | undefined>();
 
   const defaultEnterDuration = attention ? attentionDurations[attention] : DEFAULT_ENTER_DURATION;
@@ -244,8 +243,8 @@ const ImplTransition = (
       ? attentionDurations[attention]
       : (enterDurationProp ?? defaultEnterDuration);
 
-  const reduceMotion =
-    initialRender.current && !animateOnMount ? true : (reduceMotionProp ?? prefersReducedMotion);
+  const reduceMotion = reduceMotionProp ?? prefersReducedMotion;
+  const skipInitialAnimation = initialRender.current && !animateOnMount;
 
   useEffect(() => {
     setRunningAttention(undefined);
@@ -275,20 +274,20 @@ const ImplTransition = (
     [attention, reduceMotion],
   );
 
+  const handleExited = () => {
+    initialRender.current = false;
+    onExited?.();
+  };
+
   const { isMounted, state } = usePresence({
     present: visible,
     reduceMotion,
+    skipInitialAnimation,
     enterDelay,
     enterDuration,
     exitDuration,
-    onEntered: () => {
-      onEntered?.();
-
-      if (initialRender.current) {
-        initialRender.current = false;
-      }
-    },
-    onExited,
+    onEntered,
+    onExited: handleExited,
     onMount,
     onUnmount,
   });
@@ -304,8 +303,8 @@ const ImplTransition = (
       className={clsx(prefix(), className)}
       data-animation={animation}
       data-animation-state={state}
-      data-attention={attention && !reduceMotion ? attention : undefined}
-      data-attention-exit={attentionExit ?? undefined}
+      data-attention={attention && !reduceMotion && !skipInitialAnimation ? attention : undefined}
+      data-attention-exit={!reduceMotion ? (attentionExit ?? undefined) : undefined}
       data-running-attention={runningAttention ?? undefined}
       data-hidden-strategy={hiddenStrategy}
       aria-hidden={state === 'exited'}
