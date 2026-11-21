@@ -97,6 +97,7 @@ const AlertTitle = ({ className, ...rest }: AlertTitleProps) => (
   // <Box {...rest} className={clsx(prefix('__title'), className)} />
   <Text
     {...rest}
+    as="div"
     variant="body-md"
     emphasis="strong"
     className={clsx(prefix('__title'), className)}
