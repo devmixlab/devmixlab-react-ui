@@ -110,7 +110,8 @@ type TagsInputProps<TTag extends TagsInputItem = TagsInputItem> = Omit<
 
 type TagsInputRef = {
   clearInput: () => void;
-  focusInput: () => void;
+  focusInput: (options?: FocusOptions) => void;
+
 };
 
 const DEFAULT_SEPARATOR = /[,\n]/;
@@ -217,9 +218,9 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     });
   };
 
-  const focusInput = (callback?: () => void) => {
+  const focusInput = (options?: FocusOptions, callback?: () => void) => {
     requestAnimationFrame(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus(options);
       callback?.();
     });
   };
@@ -322,8 +323,8 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     clearInput() {
       setInputValue('');
     },
-    focusInput() {
-      inputRef.current?.focus();
+    focusInput(options) {
+      inputRef.current?.focus(options);
     },
   }));
 
@@ -405,7 +406,7 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
 
     setEditingIndex(null);
     setActiveId(null);
-    focusInput(() => {
+    focusInput(undefined, () => {
       isCancellingRef.current = false;
     });
   };
