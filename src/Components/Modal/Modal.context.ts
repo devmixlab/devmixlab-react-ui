@@ -1,16 +1,18 @@
 import React, { createContext, useContext } from 'react';
 
 export type ModalContextValue = {
-    onClose?: () => void;
+  onClose?: () => void;
 
-    headerId?: string;
-    bodyId?: string;
+  headerId?: string;
+  bodyId?: string;
 
-    hasHeader: boolean;
-    hasBody: boolean;
+  bodyRef: React.RefObject<HTMLDivElement | null>;
 
-    setHasHeader: React.Dispatch<React.SetStateAction<boolean>>;
-    setHasBody: React.Dispatch<React.SetStateAction<boolean>>;
+  hasHeader: boolean;
+  hasBody: boolean;
+
+  setHasHeader: React.Dispatch<React.SetStateAction<boolean>>;
+  setHasBody: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export const ModalContext = createContext<ModalContextValue | null>(null);

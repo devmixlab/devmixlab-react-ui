@@ -1,4 +1,11 @@
-import React, { forwardRef, useEffect, useState, useRef, HTMLAttributes } from 'react';
+import React, {
+  forwardRef,
+  useEffect,
+  useState,
+  useRef,
+  HTMLAttributes,
+  useImperativeHandle,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Box, BoxProps, BoxDerivedProps, BoxDerived } from '../Box';
 import { classPrefix } from '../../utils/classPrefix';
@@ -37,6 +44,10 @@ type ModalOverlayStyle = (typeof modalOverlayStyles)[number];
 
 type ModalPlacement = 'top' | 'center' | (string & {});
 
+export type ModalControlRef = {
+  scrollToTop: (behavior?: ScrollBehavior) => void;
+};
+
 type OwnModalProps = {
   placement?: ModalPlacement;
   separated?: boolean;
@@ -60,6 +71,8 @@ type OwnModalProps = {
   sideSpace?: Responsive<ModalSideSpace>;
   mode?: Responsive<ModalMode>;
   density?: Responsive<ModalDensity>;
+
+  modalControlRef?: React.Ref<ModalControlRef>;
 };
 
 type BoxModalProps = Pick<
@@ -140,6 +153,8 @@ const fullModeProps = {
 const Modal = forwardRef<HTMLDivElement, ModalProps>(
   (
     {
+      modalControlRef,
+
       // Element props
       className,
       children,
@@ -214,6 +229,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>(
 
     const contentRef = useRef<HTMLDivElement | null>(null);
     const modalIdRef = useRef(Math.random());
+    const bodyRef = useRef<HTMLDivElement>(null);
 
     // ── Modal stack ──────────────────────────────────────────────────────
     useEffect(() => {
@@ -266,9 +282,19 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>(
             maxW: finalMaxWidth,
           };
 
+    useImperativeHandle(
+      modalControlRef,
+      () => ({
+        scrollToTop: (behavior: ScrollBehavior = 'smooth') => {
+          bodyRef.current?.scrollTo({ top: 0, behavior });
+        },
+      }),
+      [],
+    );
+
     return createPortal(
       <ModalContext.Provider
-        value={{ onClose, headerId, bodyId, hasHeader, setHasHeader, hasBody, setHasBody }}
+        value={{ bodyRef, onClose, headerId, bodyId, hasHeader, setHasHeader, hasBody, setHasBody }}
       >
         <Transition
           as={Box}
@@ -430,7 +456,7 @@ const ModalBody = ({ children, className, fadeEdges = true, ...rest }: ModalBody
       data-show-top={fadeEdges && showTop ? true : undefined}
       data-show-bottom={fadeEdges && showBottom ? true : undefined}
     >
-      <div onScroll={handleScroll} className={prefix('__body-content')}>
+      <div ref={ctx?.bodyRef} onScroll={handleScroll} className={prefix('__body-content')}>
         {children}
       </div>
     </BoxDerived>
