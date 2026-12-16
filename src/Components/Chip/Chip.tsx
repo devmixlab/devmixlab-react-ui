@@ -50,7 +50,7 @@ type ImplChipProps = OwnChipProps &
     as: React.ElementType;
   };
 
-type ChipProps = OwnChipProps & Omit<BoxProps, 'size'>;
+export type ChipProps = OwnChipProps & Omit<BoxProps, 'size'>;
 
 //-----------------------------------------------------------
 // Helpers
