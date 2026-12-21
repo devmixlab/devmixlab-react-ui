@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useMemo, useRef, useState } from 'react';
 import {
   TagsInput,
   type TagsInputItem,
@@ -8,7 +8,7 @@ import {
 import { Dropdown } from '../Dropdown';
 import { Text } from '../../Text';
 import { mergeRefs } from '../../../utils';
-import { normalizeTagValue } from './utils'
+import { normalizeTagValue } from './utils';
 
 type SuggestionTagsInputProps<TTag extends TagsInputItem> = Omit<
   TagsInputProps<TTag>,
@@ -27,32 +27,35 @@ type SuggestionTagsInputProps<TTag extends TagsInputItem> = Omit<
   onInputValueChange?: (value: string) => void;
 };
 
-const SuggestionTagsInput = <TTag extends TagsInputItem>({
-  suggestions,
-  onlySuggestionsValues = false,
-  onInvalidSuggestion,
+const SuggestionTagsInput = <TTag extends TagsInputItem>(
+  {
+    suggestions,
+    onlySuggestionsValues = false,
+    onInvalidSuggestion,
 
-  minChars = 1,
-  maxSuggestions = 8,
-  showInfo = true,
+    minChars = 1,
+    maxSuggestions = 8,
+    showInfo = true,
 
-  onSuggestionSelect,
-  renderSuggestion,
-  onInputValueChange,
+    onSuggestionSelect,
+    renderSuggestion,
+    onInputValueChange,
 
-  value,
-  defaultValue = [],
-  onValueChange,
-  onTagAdd,
+    value,
+    defaultValue = [],
+    onValueChange,
+    onTagAdd,
 
-  fieldRootRef,
-  disabled,
-  readOnly,
-  maxTags,
-  unique,
+    fieldRootRef,
+    disabled,
+    readOnly,
+    maxTags,
+    unique,
 
-  ...props
-}: SuggestionTagsInputProps<TTag>) => {
+    ...props
+  }: SuggestionTagsInputProps<TTag>,
+  forwardedRef: React.ForwardedRef<TagsInputRef>,
+) => {
   const tagsInputRef = useRef<TagsInputRef>(null);
 
   const [innerTags, setInnerTags] = useState<TTag[]>(defaultValue);
@@ -145,7 +148,7 @@ const SuggestionTagsInput = <TTag extends TagsInputItem>({
             <TagsInput<TTag>
               {...props}
               // inputEnabled={!onlySuggestionsValues}
-              ref={tagsInputRef}
+              ref={mergeRefs(tagsInputRef, forwardedRef)}
               fieldRootRef={mergeRefs(ref, fieldRootRef)}
               value={tags}
               onValueChange={updateTags}
@@ -199,6 +202,16 @@ const SuggestionTagsInput = <TTag extends TagsInputItem>({
   );
 };
 
-export { SuggestionTagsInput };
+const SuggestionTagsInputWithRef = forwardRef(SuggestionTagsInput) as <
+  TTag extends TagsInputItem = TagsInputItem,
+>(
+  props: SuggestionTagsInputProps<TTag> & {
+    ref?: React.Ref<TagsInputRef>;
+  },
+) => React.ReactElement;
+
+(SuggestionTagsInputWithRef as React.FC).displayName = 'SuggestionTagsInput';
+
+export { SuggestionTagsInputWithRef as SuggestionTagsInput };
 
 export type { SuggestionTagsInputProps };
