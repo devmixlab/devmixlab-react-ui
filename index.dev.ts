@@ -61,7 +61,8 @@ export { useNavbarMobileContext } from './src/Components/Navbar/Navbar.context';
 
 export { Warning as WarningIcon } from './src/Components/Icon/Warning';
 
-export { Badge } from './src/Components/Badge/Badge';
+// export { Badge } from './src/Components/Badge/Badge';
+export * from './src/Components/Badge/Badge';
 export { Chip, ChipProps } from './src/Components/Chip/Chip';
 export { Alert } from './src/Components/Alert/Alert';
 export { Card } from './src/Components/Card';
