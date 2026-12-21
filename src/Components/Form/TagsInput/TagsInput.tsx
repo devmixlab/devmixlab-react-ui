@@ -96,6 +96,8 @@ type TagsInputProps<TTag extends TagsInputItem = TagsInputItem> = Omit<
   onTagRemoving?: (tag: TTag, index: number) => boolean | void | Promise<boolean | void>;
   onTagsRemoving?: (tags: TTag[]) => boolean | void | Promise<boolean | void>;
 
+  onMaxTagsExceeded?: (tag: string, maxTags: number) => void;
+
   clearable?: boolean;
   clearIcon?: React.ReactNode;
   onClearAll?: (tags: TTag[]) => boolean | void | Promise<boolean | void>;
@@ -182,6 +184,8 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     onTagRemove,
     onTagRemoving,
     onTagsRemoving,
+
+    onMaxTagsExceeded,
 
     clearable,
     clearIcon,
@@ -498,7 +502,10 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     }
 
     if (!trimmed) return;
-    if (maxTags && tags.length >= maxTags) return;
+    if (maxTags !== undefined && tags.length >= maxTags) {
+      onMaxTagsExceeded?.(trimmed, maxTags);
+      return;
+    }
 
     const normalizeFn = normalizeTag ?? defaultNormalize;
     const value = normalizeFn(trimmed);
@@ -1046,6 +1053,75 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     setInputValue(raw);
   };
 
+  // const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  //   if (!inputEnabled) return;
+  //
+  //   const text = e.clipboardData.getData('text');
+  //
+  //   if (!separatorRegex.test(text)) return;
+  //
+  //   e.preventDefault();
+  //
+  //   const parts = text
+  //     .split(separatorRegex)
+  //     .map((t) => t.trim())
+  //     .filter(Boolean);
+  //
+  //   if (!parts.length) return;
+  //
+  //   let next: TTag[] = [...tags];
+  //
+  //   for (const part of parts) {
+  //     let trimmed = part.trim();
+  //
+  //     if (maxTags !== undefined && next.length >= maxTags) {
+  //       onMaxTagsExceeded?.(trimmed, maxTags);
+  //       break;
+  //     }
+  //
+  //     if (!trimmed) {
+  //       onInvalidTag?.(part, 'empty');
+  //       continue;
+  //     }
+  //
+  //     if (maxLength && trimmed.length > maxLength) {
+  //       onInvalidTag?.(trimmed, 'maxLength');
+  //       trimmed = trimmed.slice(0, maxLength);
+  //     }
+  //
+  //     if (!trimmed) continue;
+  //
+  //     const normalizeFn = normalizeTag ?? defaultNormalize;
+  //     const value = normalizeFn(trimmed);
+  //
+  //     const newTag = {
+  //       id: crypto.randomUUID(),
+  //       label: trimmed,
+  //       value,
+  //     } as TTag;
+  //
+  //     if (unique) {
+  //       const existing = next.find(
+  //         (t) => t.value.localeCompare(value, undefined, { sensitivity: 'base' }) === 0,
+  //       );
+  //       if (existing) {
+  //         onDuplicate?.(newTag, existing);
+  //         continue;
+  //       }
+  //     }
+  //
+  //     if (onBeforeTagAdd?.(newTag) === false) {
+  //       continue;
+  //     }
+  //
+  //     next.push(newTag);
+  //     onTagAdd?.(newTag);
+  //   }
+  //
+  //   setTags(next);
+  //   setInputValue('');
+  // };
+
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     if (!inputEnabled) return;
 
@@ -1063,9 +1139,11 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     if (!parts.length) return;
 
     let next: TTag[] = [...tags];
+    let exceededTag: string | undefined;
 
     for (const part of parts) {
       let trimmed = part.trim();
+
       if (!trimmed) {
         onInvalidTag?.(part, 'empty');
         continue;
@@ -1091,6 +1169,7 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
         const existing = next.find(
           (t) => t.value.localeCompare(value, undefined, { sensitivity: 'base' }) === 0,
         );
+
         if (existing) {
           onDuplicate?.(newTag, existing);
           continue;
@@ -1101,14 +1180,23 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
         continue;
       }
 
+      if (maxTags !== undefined && next.length >= maxTags) {
+        exceededTag = trimmed;
+        break;
+      }
+
       next.push(newTag);
       onTagAdd?.(newTag);
-
-      if (maxTags && next.length >= maxTags) break;
     }
 
     setTags(next);
     setInputValue('');
+
+    if (exceededTag !== undefined && maxTags !== undefined) {
+      setTimeout(() => {
+        onMaxTagsExceeded?.(exceededTag, maxTags);
+      }, 0);
+    }
   };
 
   const tagNodeWrapper = (
