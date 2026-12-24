@@ -165,22 +165,6 @@ const SuggestionTagsInput = <TTag extends TagsInputItem>(
               //   }
               // }}
               onKeyDown={(e) => {
-                if (e.key === ' ') {
-                  e.stopPropagation();
-                  return;
-                }
-
-                // if (e.key === 'Escape') {
-                //   e.preventDefault();
-                //   e.stopPropagation();
-                //
-                //   setQuery('');
-                //   setOpened(false);
-                //
-                //   tagsInputRef.current?.focusInput();
-                //   return;
-                // }
-
                 if (e.key === 'ArrowDown') {
                   e.preventDefault();
                   e.stopPropagation();

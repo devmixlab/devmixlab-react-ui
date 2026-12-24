@@ -590,6 +590,11 @@ const TagsInputImpl = <TTag extends TagsInputItem>(
     }
   };
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === ' ') {
+      e.stopPropagation();
+      return;
+    }
+
     if (!inputEnabled) {
       props.onKeyDown?.(e);
       return;
