@@ -169,6 +169,7 @@ function DropdownImpl(
 
     onUnmount,
     onEntered,
+    onExited,
     onReady,
 
     returnFocusOnOptionPick = false,
@@ -444,6 +445,15 @@ function DropdownImpl(
           flushOnEnteredCallbacks();
 
           onEntered?.();
+        }}
+        onExited={() => {
+          onExited?.();
+
+          if (!invokeOnly) return;
+
+          panelRef.current
+            ?.querySelector<HTMLElement>(`.${prefix('__list')}`)
+            ?.scrollTo({ top: 0 });
         }}
         onReady={() => {
           flushReadyCallbacks();
