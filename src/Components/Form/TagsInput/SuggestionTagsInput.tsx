@@ -158,9 +158,32 @@ const SuggestionTagsInput = <TTag extends TagsInputItem>(
               maxTags={maxTags}
               unique={unique}
               onInputValueChange={handleInputValueChange}
+              // onKeyDown={(e) => {
+              //   if (e.key === 'ArrowDown') {
+              //     e.preventDefault();
+              //     focusFirst(true);
+              //   }
+              // }}
               onKeyDown={(e) => {
+                if (e.key === ' ') {
+                  e.stopPropagation();
+                  return;
+                }
+
+                // if (e.key === 'Escape') {
+                //   e.preventDefault();
+                //   e.stopPropagation();
+                //
+                //   setQuery('');
+                //   setOpened(false);
+                //
+                //   tagsInputRef.current?.focusInput();
+                //   return;
+                // }
+
                 if (e.key === 'ArrowDown') {
                   e.preventDefault();
+                  e.stopPropagation();
                   focusFirst(true);
                 }
               }}
