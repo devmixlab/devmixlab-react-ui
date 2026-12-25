@@ -519,20 +519,29 @@ const DropdownTrigger = forwardRef<HTMLElement, DropdownTriggerProps>(
     const renderContent: DropdownRenderContent = { selectedOption, selectedValue, focusableList };
 
     useEffect(() => {
-      if (!opened || !autoFocusOption) {
-        return;
-      }
+      if (!opened) return;
 
       runOnEntered(() => {
         if (isSearchable) {
-          searchInputRef.current?.focus();
+          searchInputRef.current?.focus({ preventScroll: true });
+        }
+
+        if (!selectedOption) {
+          if (autoFocusOption && !isSearchable) {
+            focusFirst();
+          }
+
           return;
         }
 
-        if (selectedOption) {
+        const selectedElement = itemRefs.current.get(selectedOption.id);
+
+        if (autoFocusOption && !isSearchable) {
           focusById(selectedOption.id);
         } else {
-          focusFirst();
+          selectedElement?.scrollIntoView({
+            block: 'nearest',
+          });
         }
       });
     }, [
@@ -540,6 +549,7 @@ const DropdownTrigger = forwardRef<HTMLElement, DropdownTriggerProps>(
       selectedOption,
       focusById,
       focusFirst,
+      itemRefs,
       isSearchable,
       searchInputRef,
       runOnEntered,
