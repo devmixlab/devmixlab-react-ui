@@ -39,6 +39,10 @@ export type OwnChipProps = {
 
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
+
+  startSlot?: React.ReactNode;
+  endSlot?: React.ReactNode;
+
   iconOnly?: boolean;
 
   onRemove?: () => void;
@@ -80,6 +84,10 @@ const ImplChip = (
 
     startIcon,
     endIcon,
+
+    startSlot,
+    endSlot,
+
     iconOnly = false,
 
     disabled = false,
@@ -185,6 +193,9 @@ const ImplChip = (
       {/* START ICON */}
       {startIcon != null && <span className={prefix(`__icon`)}>{startIcon}</span>}
 
+      {/* START SLOT */}
+      {startSlot != null && <span className={prefix('__slot')}>{startSlot}</span>}
+
       {/* CONTENT */}
       {!iconOnly && (
         <BoxDerived
@@ -196,11 +207,14 @@ const ImplChip = (
         </BoxDerived>
       )}
 
-      {/* END ICON */}
-      {endIcon != null && <span className={prefix(`__icon`)}>{endIcon}</span>}
-
       {/* ICON ONLY */}
       {iconOnly && <span className={prefix('__icon')}>{children}</span>}
+
+      {/* END SLOT */}
+      {endSlot != null && <span className={prefix('__slot')}>{endSlot}</span>}
+
+      {/* END ICON */}
+      {endIcon != null && <span className={prefix(`__icon`)}>{endIcon}</span>}
 
       {removable && (
         <Box

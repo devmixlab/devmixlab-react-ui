@@ -22,6 +22,10 @@ export type OwnBadgeProps = {
 
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
+
+  startSlot?: React.ReactNode;
+  endSlot?: React.ReactNode;
+
   iconOnly?: boolean;
 
   // special cases
@@ -58,6 +62,10 @@ const Badge = ({
 
   startIcon,
   endIcon,
+
+  startSlot,
+  endSlot,
+
   iconOnly = false,
 
   dot = false,
@@ -126,12 +134,18 @@ const Badge = ({
       {/* START ICON */}
       {startIcon && <span className={prefix(`__icon`)}>{startIcon}</span>}
 
+      {/* START SLOT */}
+      {startSlot && <span className={prefix('__slot')}>{startSlot}</span>}
+
       {!isDot && !iconOnly && (
         <span className={prefix('__content')}>{isNumber ? resolvedNumber : children}</span>
       )}
 
       {/* ICON ONLY */}
       {iconOnly && <span className={prefix('__icon')}>{children}</span>}
+
+      {/* END SLOT */}
+      {endSlot && <span className={prefix('__slot')}>{endSlot}</span>}
 
       {/* END ICON */}
       {endIcon && <span className={prefix(`__icon`)}>{endIcon}</span>}
